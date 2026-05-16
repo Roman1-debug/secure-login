@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Setup 2FA — SecureLogin{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card auth-card--wide">
+
+    <div class="auth-logo">
+      <div class="logo-icon">📱</div>
+      <h1 class="logo-text">Two-Factor Auth</h1>
+    </div>
+
+    <h2 class="auth-heading">Enable 2FA</h2>
+    <p class="auth-sub">Scan the QR code with Google Authenticator or Authy, then enter the 6-digit code.</p>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="qr-container">
+      <img src="data:image/png;base64,{{ qr_b64 }}" alt="2FA QR Code" class="qr-img">
+    </div>
+
+    <div class="secret-box">
+      <span class="secret-label">Manual key:</span>
+      <code class="secret-code">{{ secret }}</code>
+    </div>
+
+    <form method="POST" action="{{ url_for('setup_2fa') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="code">Verification Code</label>
+        <input
+          type="text" id="code" name="code"
+          placeholder="000000" maxlength="6"
+          autocomplete="one-time-code" inputmode="numeric"
+          pattern="[0-9]{6}" required
+          class="otp-input {{ 'input-error' if error }}"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary">Verify &amp; Enable</button>
+    </form>
+
+    <p class="auth-footer">
+      <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </p>
+  </div>
+
+  <div class="auth-bg-glow"></div>
+</div>
+{% endblock %}

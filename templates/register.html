@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Create Account — SecureLogin{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card auth-card--wide">
+
+    <div class="auth-logo">
+      <div class="logo-icon">🔐</div>
+      <h1 class="logo-text">SecureLogin</h1>
+    </div>
+
+    <h2 class="auth-heading">Create account</h2>
+    <p class="auth-sub">Fill in the details below to register</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text" id="username" name="username"
+          placeholder="3–32 characters, letters/numbers/underscore"
+          value="{{ form_data.get('username', '') }}"
+          autocomplete="username" required maxlength="32"
+          class="{{ 'input-error' if errors.get('username') }}"
+        >
+        {% if errors.get('username') %}
+          <span class="field-error">{{ errors.username }}</span>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email" id="email" name="email"
+          placeholder="you@example.com"
+          value="{{ form_data.get('email', '') }}"
+          autocomplete="email" required maxlength="120"
+          class="{{ 'input-error' if errors.get('email') }}"
+        >
+        {% if errors.get('email') %}
+          <span class="field-error">{{ errors.email }}</span>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input
+            type="password" id="password" name="password"
+            placeholder="Min 8 chars, uppercase, number, special"
+            autocomplete="new-password" required maxlength="128"
+            class="{{ 'input-error' if errors.get('password') }}"
+          >
+          <button type="button" class="eye-btn" onclick="togglePw('password', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        {% if errors.get('password') %}
+          <span class="field-error">{{ errors.password }}</span>
+        {% endif %}
+        <div class="pw-strength-bar" id="pw-bar">
+          <div class="pw-strength-fill" id="pw-fill"></div>
+        </div>
+        <span class="pw-strength-label" id="pw-label"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <div class="input-wrap">
+          <input
+            type="password" id="confirm_password" name="confirm_password"
+            placeholder="Re-enter your password"
+            autocomplete="new-password" required maxlength="128"
+            class="{{ 'input-error' if errors.get('confirm_password') }}"
+          >
+          <button type="button" class="eye-btn" onclick="togglePw('confirm_password', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        {% if errors.get('confirm_password') %}
+          <span class="field-error">{{ errors.confirm_password }}</span>
+        {% endif %}
+      </div>
+
+      <div class="pw-rules">
+        <span class="rule" id="rule-len">✗ 8+ characters</span>
+        <span class="rule" id="rule-upper">✗ Uppercase</span>
+        <span class="rule" id="rule-num">✗ Number</span>
+        <span class="rule" id="rule-special">✗ Special char</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Create Account</button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </p>
+  </div>
+
+  <div class="auth-bg-glow"></div>
+</div>
+
+<script>
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  input.type = input.type === "password" ? "text" : "password";
+  btn.style.opacity = input.type === "text" ? "1" : "0.5";
+}
+
+const pwInput = document.getElementById("password");
+const fill    = document.getElementById("pw-fill");
+const label   = document.getElementById("pw-label");
+
+const rules = {
+  len:     { el: document.getElementById("rule-len"),     test: v => v.length >= 8 },
+  upper:   { el: document.getElementById("rule-upper"),   test: v => /[A-Z]/.test(v) },
+  num:     { el: document.getElementById("rule-num"),     test: v => /[0-9]/.test(v) },
+  special: { el: document.getElementById("rule-special"), test: v => /[^a-zA-Z0-9]/.test(v) },
+};
+
+pwInput.addEventListener("input", () => {
+  const v = pwInput.value;
+  let score = 0;
+  for (const key in rules) {
+    const ok = rules[key].test(v);
+    if (ok) score++;
+    rules[key].el.textContent = (ok ? "✓ " : "✗ ") + rules[key].el.textContent.slice(2);
+    rules[key].el.className = "rule" + (ok ? " rule-ok" : "");
+  }
+  const pct = score * 25;
+  fill.style.width = pct + "%";
+  const colors = ["#ff4757", "#ff6b35", "#ffa502", "#2ed573"];
+  const labels = ["Weak", "Fair", "Good", "Strong"];
+  fill.style.background = score > 0 ? colors[score - 1] : "transparent";
+  label.textContent = v.length > 0 ? labels[score - 1] || "" : "";
+  label.style.color = score > 0 ? colors[score - 1] : "transparent";
+});
+</script>
+{% endblock %}

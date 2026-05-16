@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Two-Factor Auth — SecureLogin{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <div class="logo-icon">📱</div>
+      <h1 class="logo-text">SecureLogin</h1>
+    </div>
+
+    <h2 class="auth-heading">Two-step verification</h2>
+    <p class="auth-sub">Enter the 6-digit code from your authenticator app.</p>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('verify_2fa') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="code">Authentication Code</label>
+        <input
+          type="text" id="code" name="code"
+          placeholder="000000" maxlength="6"
+          autocomplete="one-time-code" inputmode="numeric"
+          pattern="[0-9]{6}" required autofocus
+          class="otp-input {{ 'input-error' if error }}"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary">Verify</button>
+    </form>
+
+    <p class="auth-footer">
+      <a href="{{ url_for('login') }}">Use a different account</a>
+    </p>
+  </div>
+
+  <div class="auth-bg-glow"></div>
+</div>
+
+<script>
+document.getElementById("code").addEventListener("input", function () {
+  this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6);
+  if (this.value.length === 6) this.form.submit();
+});
+</script>
+{% endblock %}

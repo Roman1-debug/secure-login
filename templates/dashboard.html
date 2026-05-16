@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureLogin{% endblock %}
+
+{% block body %}
+<div class="dash-page">
+
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <span class="logo-icon-sm">🔐</span>
+      <span class="topbar-name">SecureLogin</span>
+    </div>
+    <div class="topbar-user">
+      <div class="avatar">{{ user.username[0].upper() }}</div>
+      <span class="topbar-username">{{ user.username }}</span>
+      <form method="POST" action="{{ url_for('logout') }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-logout">Sign Out</button>
+      </form>
+    </div>
+  </nav>
+
+  <main class="dash-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dash">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="dash-hero">
+      <div class="hero-avatar">{{ user.username[0].upper() }}</div>
+      <div>
+        <h2 class="hero-title">Hello, {{ user.username }}!</h2>
+        <p class="hero-sub">You're securely logged in.</p>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="info-card">
+        <div class="card-icon">👤</div>
+        <div class="card-body">
+          <div class="card-label">Username</div>
+          <div class="card-value">{{ user.username }}</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">📧</div>
+        <div class="card-body">
+          <div class="card-label">Email</div>
+          <div class="card-value">{{ user.email }}</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">🕐</div>
+        <div class="card-body">
+          <div class="card-label">Last Login</div>
+          <div class="card-value">
+            {% if user.last_login %}
+              {{ user.last_login.strftime('%b %d, %Y %H:%M UTC') }}
+            {% else %}
+              First session
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-icon">📅</div>
+        <div class="card-body">
+          <div class="card-label">Member Since</div>
+          <div class="card-value">{{ user.created_at.strftime('%b %d, %Y') }}</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="security-section">
+      <h3 class="section-title">Security Settings</h3>
+
+      <div class="security-row">
+        <div class="security-info">
+          <div class="security-icon">🔑</div>
+          <div>
+            <div class="security-name">Password</div>
+            <div class="security-desc">Hashed with bcrypt (cost factor 12)</div>
+          </div>
+        </div>
+        <div class="badge badge-secure">Protected</div>
+      </div>
+
+      <div class="security-row">
+        <div class="security-info">
+          <div class="security-icon">📱</div>
+          <div>
+            <div class="security-name">Two-Factor Authentication</div>
+            <div class="security-desc">TOTP via authenticator app (Google Authenticator, Authy)</div>
+          </div>
+        </div>
+        {% if user.two_fa_enabled %}
+          <div class="badge badge-secure">Enabled</div>
+          <form method="POST" action="{{ url_for('disable_2fa') }}" style="margin-left:12px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-text-danger"
+              onclick="return confirm('Disable 2FA? Your account will be less secure.')">
+              Disable
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('setup_2fa') }}" class="btn btn-secondary btn-sm">Enable 2FA</a>
+        {% endif %}
+      </div>
+
+      <div class="security-row">
+        <div class="security-info">
+          <div class="security-icon">🛡</div>
+          <div>
+            <div class="security-name">Session Security</div>
+            <div class="security-desc">HttpOnly cookies · SameSite Lax · 30-minute timeout</div>
+          </div>
+        </div>
+        <div class="badge badge-secure">Active</div>
+      </div>
+
+      <div class="security-row">
+        <div class="security-info">
+          <div class="security-icon">🚫</div>
+          <div>
+            <div class="security-name">Brute Force Protection</div>
+            <div class="security-desc">5 failed attempts triggers a 5-minute lockout</div>
+          </div>
+        </div>
+        <div class="badge badge-secure">Active</div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
